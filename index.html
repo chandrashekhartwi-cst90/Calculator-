@@ -1,132 +1,501 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Portfolio of Chandra Shekhar Tiwari, B.Tech CSE student.">
-  <title>Chandra Shekhar Tiwari | Portfolio</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Calculator</title>
+    <!-- Load Tailwind CSS for responsive styling and utility classes -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Google Fonts: Inter and JetBrains Mono for crisp numbers -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        surface: '#18181b',
+                        surfaceLight: '#27272a',
+                        surfaceHover: '#3f3f46',
+                        accent: '#6366f1',
+                        accentHover: '#4f46e5',
+                        operator: '#f59e0b',
+                        operatorHover: '#d97706',
+                    }
+                }
+            }
+        }
+    </script>
 </head>
-<body>
-  <header class="site-header">
-    <nav class="navbar container">
-      <a class="logo" href="#home">CST<span>.</span></a>
-      <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
-      <ul class="nav-links" id="navLinks">
-        <li><a href="#home">Home</a></li>
-        <li><a href="#about">About</a></li>
-        <li><a href="#skills">Skills</a></li>
-        <li><a href="#projects">Projects</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
-      <button class="theme-toggle" id="themeToggle" aria-label="Toggle light and dark theme">☀️</button>
-    </nav>
-  </header>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen flex flex-col items-center justify-center p-4 selection:bg-indigo-500 selection:text-white">
 
-  <main>
-    <section class="hero container" id="home">
-      <div class="hero-content">
-        <p class="eyebrow">B.Tech CSE Student · Second Year</p>
-        <h1>Hello, I'm <span>Chandra Shekhar Tiwari</span></h1>
-        <h2>Aspiring Web Developer</h2>
-        <p class="intro">I enjoy learning programming, exploring new technologies, and building useful projects with code.</p>
-        <div class="hero-actions">
-          <a class="button primary" href="#projects">Explore My Projects</a>
-          <a class="button secondary" href="#contact">Contact Me</a>
-        </div>
-      </div>
-      <div class="profile-card" aria-label="Chandra Shekhar Tiwari initials">
-        <div class="avatar">CST</div>
-        <h3>Chandra Shekhar Tiwari</h3>
-        <p>Computer Science & Engineering</p>
-        <div class="profile-tags"><span>B.Tech</span><span>2nd Year</span></div>
-      </div>
-    </section>
+    <!-- Main Calculator Container -->
+    <main class="w-full max-w-sm bg-surface rounded-3xl shadow-2xl shadow-black/80 border border-zinc-800/80 overflow-hidden transition-all duration-300">
+        
+        <!-- Top Bar / Header -->
+        <header class="px-6 pt-5 pb-2 flex justify-between items-center text-xs text-zinc-400 font-medium tracking-wider uppercase">
+            <span class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+                Calc Pro
+            </span>
+            <button id="copy-btn" title="Copy Result" class="hover:text-zinc-200 transition-colors flex items-center gap-1 bg-zinc-800/60 px-2.5 py-1 rounded-lg active:scale-95">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                <span id="copy-text">Copy</span>
+            </button>
+        </header>
 
-    <section class="section container" id="about">
-      <div class="section-heading">
-        <p class="eyebrow">Get to know me</p>
-        <h2>About Me</h2>
-      </div>
-      <div class="about-card">
-        <p>I am Chandra Shekhar Tiwari, a second-year B.Tech student in Computer Science and Engineering. I am interested in programming and web development. I am continuously improving my technical skills by practising, learning, and creating projects.</p>
-      </div>
-    </section>
+        <!-- Display Screen -->
+        <section class="px-6 py-4 flex flex-col items-end justify-end min-h-[130px] bg-gradient-to-b from-surface to-zinc-900/50 border-b border-zinc-800/60 break-all">
+            <!-- Previous Calculation / Expression Preview -->
+            <div id="history-display" class="text-zinc-400 font-mono text-sm sm:text-base min-h-[24px] tracking-tight mb-1 transition-opacity duration-200">
+                <!-- Populated dynamically -->
+            </div>
+            <!-- Current Active Operand / Result -->
+            <div id="current-display" class="text-white font-mono text-4xl sm:text-5xl font-semibold tracking-tight leading-none overflow-x-auto max-w-full">
+                0
+            </div>
+        </section>
 
-    <section class="section container" id="skills">
-      <div class="section-heading">
-        <p class="eyebrow">What I work with</p>
-        <h2>My Skills</h2>
-      </div>
-      <div class="skills-grid">
-        <div class="skill">HTML5</div>
-        <div class="skill">CSS3</div>
-        <div class="skill">JavaScript</div>
-        <div class="skill">C Programming</div>
-        <div class="skill">Problem Solving</div>
-        <div class="skill">Responsive Design</div>
-      </div>
-    </section>
+        <!-- Keypad Grid -->
+        <section class="p-5 grid grid-cols-4 gap-3 bg-surface">
+            <!-- Row 1: Functional Keys -->
+            <button data-action="clear" class="calc-btn col-span-1 h-14 sm:h-16 rounded-2xl bg-zinc-800/90 hover:bg-zinc-700/90 text-rose-400 font-semibold text-lg transition-all duration-150 active:scale-95 shadow-sm flex items-center justify-center">
+                AC
+            </button>
+            <button data-action="sign" class="calc-btn h-14 sm:h-16 rounded-2xl bg-zinc-800/90 hover:bg-zinc-700/90 text-zinc-200 font-medium text-lg transition-all duration-150 active:scale-95 shadow-sm flex items-center justify-center">
+                +/-
+            </button>
+            <button data-action="percent" class="calc-btn h-14 sm:h-16 rounded-2xl bg-zinc-800/90 hover:bg-zinc-700/90 text-zinc-200 font-medium text-lg transition-all duration-150 active:scale-95 shadow-sm flex items-center justify-center">
+                %
+            </button>
+            <button data-operator="/" class="calc-btn h-14 sm:h-16 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 font-semibold text-xl transition-all duration-150 active:scale-95 shadow-sm flex items-center justify-center">
+                ÷
+            </button>
 
-    <section class="section container" id="projects">
-      <div class="section-heading">
-        <p class="eyebrow">Things I've been building</p>
-        <h2>My Projects</h2>
-        <p class="section-subtitle">A selection of my practice projects and learning work.</p>
-      </div>
-      <div class="projects-grid">
-        <article class="project-card">
-          <div class="project-icon">✓</div>
-          <h3>To-Do List</h3>
-          <p>A simple task manager to add, complete, and remove everyday tasks.</p>
-          <div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
-        </article>
-        <article class="project-card">
-          <div class="project-icon">✕</div>
-          <h3>Tic-Tac-Toe</h3>
-          <p>A classic two-player game with a 3 × 3 board and winner detection.</p>
-          <div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
-        </article>
-        <article class="project-card">
-          <div class="project-icon">＋</div>
-          <h3>Calculator</h3>
-          <p>A clean calculator for performing common arithmetic operations.</p>
-          <div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
-        </article>
-        <article class="project-card">
-          <div class="project-icon">⌂</div>
-          <h3>Hotel Management</h3>
-          <p>A project concept for managing guest details, room bookings, and bills.</p>
-          <div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
-        </article>
-        <article class="project-card">
-          <div class="project-icon">☁</div>
-          <h3>Weather App</h3>
-          <p>A weather dashboard concept to search for a city and view its weather.</p>
-          <div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>API</span></div>
-        </article>
-      </div>
-    </section>
+            <!-- Row 2: 7, 8, 9, Multiply -->
+            <button data-number="7" class="calc-btn h-14 sm:h-16 rounded-2xl bg-surfaceLight hover:bg-surfaceHover text-zinc-100 font-mono text-xl font-medium transition-all duration-150 active:scale-95 shadow-sm flex items-center justify-center">
+                7
+            </button>
+            <button data-number="8" class="calc-btn h-14 sm:h-16 rounded-2xl bg-surfaceLight hover:bg-surfaceHover text-zinc-100 font-mono text-xl font-medium transition-all duration-150 active:scale-95 shadow-sm flex items-center justify-center">
+                8
+            </button>
+            <button data-number="9" class="calc-btn h-14 sm:h-16 rounded-2xl bg-surfaceLight hover:bg-surfaceHover text-zinc-100 font-mono text-xl font-medium transition-all duration-150 active:scale-95 shadow-sm flex items-center justify-center">
+                9
+            </button>
+            <button data-operator="*" class="calc-btn h-14 sm:h-16 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 font-semibold text-xl transition-all duration-150 active:scale-95 shadow-sm flex items-center justify-center">
+                ×
+            </button>
 
-    <section class="section container" id="contact">
-      <div class="contact-card">
-        <div>
-          <p class="eyebrow">Let's connect</p>
-          <h2>Contact Me</h2>
-          <p>I'm open to learning, collaborating, and connecting with fellow developers.</p>
-        </div>
-        <div class="contact-details">
-          <p><strong>Email:</strong> <a href="mailto:your-email@example.com">your-email@example.com</a></p>
-          <p><strong>GitHub:</strong> <a href="https://github.com/" target="_blank" rel="noopener">Add your GitHub profile</a></p>
-          <p class="edit-note">Remember to replace the sample email and GitHub link with your own details.</p>
-        </div>
-      </div>
-    </section>
-  </main>
+            <!-- Row 3: 4, 5, 6, Subtract -->
+            <button data-number="4" class="calc-btn h-14 sm:h-16 rounded-2xl bg-surfaceLight hover:bg-surfaceHover text-zinc-100 font-mono text-xl font-medium transition-all duration-150 active:scale-95 shadow-sm flex items-center justify-center">
+                4
+            </button>
+            <button data-number="5" class="calc-btn h-14 sm:h-16 rounded-2xl bg-surfaceLight hover:bg-surfaceHover text-zinc-100 font-mono text-xl font-medium transition-all duration-150 active:scale-95 shadow-sm flex items-center justify-center">
+                5
+            </button>
+            <button data-number="6" class="calc-btn h-14 sm:h-16 rounded-2xl bg-surfaceLight hover:bg-surfaceHover text-zinc-100 font-mono text-xl font-medium transition-all duration-150 active:scale-95 shadow-sm flex items-center justify-center">
+                6
+            </button>
+            <button data-operator="-" class="calc-btn h-14 sm:h-16 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 font-semibold text-2xl transition-all duration-150 active:scale-95 shadow-sm flex items-center justify-center">
+                −
+            </button>
 
-  <footer>
-    <p>© <span id="year"></span> Chandra Shekhar Tiwari. Built with HTML, CSS & JavaScript.</p>
-  </footer>
-  <script src="script.js"></script>
+            <!-- Row 4: 1, 2, 3, Add -->
+            <button data-number="1" class="calc-btn h-14 sm:h-16 rounded-2xl bg-surfaceLight hover:bg-surfaceHover text-zinc-100 font-mono text-xl font-medium transition-all duration-150 active:scale-95 shadow-sm flex items-center justify-center">
+                1
+            </button>
+            <button data-number="2" class="calc-btn h-14 sm:h-16 rounded-2xl bg-surfaceLight hover:bg-surfaceHover text-zinc-100 font-mono text-xl font-medium transition-all duration-150 active:scale-95 shadow-sm flex items-center justify-center">
+                2
+            </button>
+            <button data-number="3" class="calc-btn h-14 sm:h-16 rounded-2xl bg-surfaceLight hover:bg-surfaceHover text-zinc-100 font-mono text-xl font-medium transition-all duration-150 active:scale-95 shadow-sm flex items-center justify-center">
+                3
+            </button>
+            <button data-operator="+" class="calc-btn h-14 sm:h-16 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 font-semibold text-xl transition-all duration-150 active:scale-95 shadow-sm flex items-center justify-center">
+                +
+            </button>
+
+            <!-- Row 5: 0, Decimal, Backspace, Equals -->
+            <button data-number="0" class="calc-btn h-14 sm:h-16 rounded-2xl bg-surfaceLight hover:bg-surfaceHover text-zinc-100 font-mono text-xl font-medium transition-all duration-150 active:scale-95 shadow-sm flex items-center justify-center">
+                0
+            </button>
+            <button data-number="." class="calc-btn h-14 sm:h-16 rounded-2xl bg-surfaceLight hover:bg-surfaceHover text-zinc-100 font-mono text-xl font-bold transition-all duration-150 active:scale-95 shadow-sm flex items-center justify-center">
+                .
+            </button>
+            <button data-action="backspace" aria-label="Backspace" class="calc-btn h-14 sm:h-16 rounded-2xl bg-surfaceLight hover:bg-surfaceHover text-zinc-300 font-medium text-lg transition-all duration-150 active:scale-95 shadow-sm flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414a2 2 0 001.414.586H19a2 2 0 002-2V7a2 2 0 00-2-2h-8.172a2 2 0 00-1.414.586L3 12z" />
+                </svg>
+            </button>
+            <button data-action="equals" class="calc-btn h-14 sm:h-16 rounded-2xl bg-accent hover:bg-accentHover text-white font-semibold text-2xl transition-all duration-150 active:scale-95 shadow-lg shadow-indigo-500/30 flex items-center justify-center">
+                =
+            </button>
+        </section>
+    </main>
+
+    <!-- Subtle Keyboard Hint Footer -->
+    <footer class="mt-6 text-zinc-500 text-xs text-center">
+        Supports full keyboard input (<kbd class="px-1.5 py-0.5 bg-zinc-900 border border-zinc-800 rounded text-zinc-400">0-9</kbd>, <kbd class="px-1.5 py-0.5 bg-zinc-900 border border-zinc-800 rounded text-zinc-400">+ - * /</kbd>, <kbd class="px-1.5 py-0.5 bg-zinc-900 border border-zinc-800 rounded text-zinc-400">Enter</kbd>, <kbd class="px-1.5 py-0.5 bg-zinc-900 border border-zinc-800 rounded text-zinc-400">Backspace</kbd>, <kbd class="px-1.5 py-0.5 bg-zinc-900 border border-zinc-800 rounded text-zinc-400">Esc</kbd>)
+    </footer>
+
+    <!-- Calculator Logic -->
+    <script>
+        /**
+         * Calculator Class encapsulating state, math precision, and DOM updates
+         */
+        class Calculator {
+            constructor(historyElement, currentElement) {
+                this.historyElement = historyElement;
+                this.currentElement = currentElement;
+                this.clear();
+            }
+
+            // Reset calculator to default initial state
+            clear() {
+                this.currentOperand = '0';
+                this.previousOperand = '';
+                this.operation = undefined;
+                this.shouldResetScreen = false;
+                this.isError = false;
+                this.updateDisplay();
+            }
+
+            // Remove the last entered digit
+            delete() {
+                if (this.isError) {
+                    this.clear();
+                    return;
+                }
+                if (this.shouldResetScreen) return;
+
+                if (this.currentOperand.length === 1 || (this.currentOperand.length === 2 && this.currentOperand.startsWith('-'))) {
+                    this.currentOperand = '0';
+                } else {
+                    this.currentOperand = this.currentOperand.slice(0, -1);
+                }
+                this.updateDisplay();
+            }
+
+            // Append a digit or decimal point
+            appendNumber(number) {
+                if (this.isError) {
+                    this.clear();
+                }
+
+                // If an operation was just completed, start fresh on new number entry
+                if (this.shouldResetScreen) {
+                    this.currentOperand = number === '.' ? '0.' : number.toString();
+                    this.shouldResetScreen = false;
+                    this.updateDisplay();
+                    return;
+                }
+
+                // Prevent multiple decimals
+                if (number === '.' && this.currentOperand.includes('.')) return;
+
+                // Prevent excessively long numbers that overflow screen
+                if (this.currentOperand.replace(/[^0-9]/g, '').length >= 15) return;
+
+                // Replace leading zero unless typing a decimal
+                if (this.currentOperand === '0' && number !== '.') {
+                    this.currentOperand = number.toString();
+                } else {
+                    this.currentOperand = this.currentOperand.toString() + number.toString();
+                }
+
+                this.updateDisplay();
+            }
+
+            // Toggle positive/negative sign
+            toggleSign() {
+                if (this.isError || this.currentOperand === '0') return;
+                
+                if (this.currentOperand.startsWith('-')) {
+                    this.currentOperand = this.currentOperand.slice(1);
+                } else {
+                    this.currentOperand = '-' + this.currentOperand;
+                }
+                this.updateDisplay();
+            }
+
+            // Convert current number to percentage (divide by 100)
+            percentage() {
+                if (this.isError) return;
+                const current = parseFloat(this.currentOperand);
+                if (isNaN(current)) return;
+
+                // Avoid floating point inaccuracies (e.g., 0.1 + 0.2)
+                const result = Math.round((current / 100) * 1e12) / 1e12;
+                this.currentOperand = result.toString();
+                this.updateDisplay();
+            }
+
+            // Select an arithmetic operator (+, -, *, /)
+            chooseOperation(operation) {
+                if (this.isError) return;
+
+                // Allow changing operator if user hasn't typed the second operand yet
+                if (this.operation != null && this.shouldResetScreen) {
+                    this.operation = operation;
+                    this.updateDisplay();
+                    return;
+                }
+
+                if (this.previousOperand !== '') {
+                    this.compute(false);
+                }
+
+                this.operation = operation;
+                this.previousOperand = this.currentOperand;
+                this.shouldResetScreen = true;
+                this.updateDisplay();
+            }
+
+            // Perform the arithmetic calculation
+            compute(isEqualsPressed = true) {
+                if (this.isError) return;
+
+                let computation;
+                const prev = parseFloat(this.previousOperand);
+                const current = parseFloat(this.currentOperand);
+
+                if (isNaN(prev) || isNaN(current)) return;
+
+                switch (this.operation) {
+                    case '+':
+                        computation = prev + current;
+                        break;
+                    case '-':
+                        computation = prev - current;
+                        break;
+                    case '*':
+                        computation = prev * current;
+                        break;
+                    case '/':
+                        if (current === 0) {
+                            this.triggerError("Cannot divide by 0");
+                            return;
+                        }
+                        computation = prev / current;
+                        break;
+                    default:
+                        return;
+                }
+
+                // Fix JavaScript floating point precision issues (e.g. 0.1 + 0.2 = 0.30000000000000004)
+                computation = Math.round(computation * 1e10) / 1e10;
+
+                if (isEqualsPressed) {
+                    // Show full completed equation in history
+                    this.historyElement.innerText = `${this.formatDisplayNumber(prev)} ${this.getOperatorSymbol(this.operation)} ${this.formatDisplayNumber(current)} =`;
+                    this.operation = undefined;
+                    this.previousOperand = '';
+                    this.shouldResetScreen = true;
+                }
+
+                this.currentOperand = computation.toString();
+                if (isEqualsPressed) {
+                    this.updateCurrentOnly();
+                }
+            }
+
+            // Display error state gracefully
+            triggerError(message) {
+                this.isError = true;
+                this.currentOperand = message;
+                this.previousOperand = '';
+                this.operation = undefined;
+                this.historyElement.innerText = '';
+                this.currentElement.innerText = message;
+                this.currentElement.classList.add('text-rose-400', 'text-2xl', 'sm:text-3xl');
+                this.currentElement.classList.remove('text-white', 'text-4xl', 'sm:text-5xl');
+            }
+
+            // Format numbers with commas for readability while preserving trailing decimals
+            formatDisplayNumber(number) {
+                if (this.isError) return number;
+                const stringNumber = number.toString();
+                
+                // Handle scientific notation for very large/small numbers
+                if (stringNumber.includes('e')) return stringNumber;
+
+                const integerDigits = parseFloat(stringNumber.split('.')[0]);
+                const decimalDigits = stringNumber.split('.')[1];
+                
+                let integerDisplay;
+                if (isNaN(integerDigits)) {
+                    integerDisplay = stringNumber.startsWith('-') ? '-0' : '';
+                } else {
+                    integerDisplay = integerDigits.toLocaleString('en', { maximumFractionDigits: 0 });
+                    // Preserve negative sign for "-0.x"
+                    if (integerDigits === 0 && stringNumber.startsWith('-')) {
+                        integerDisplay = '-0';
+                    }
+                }
+
+                if (decimalDigits != null) {
+                    return `${integerDisplay}.${decimalDigits}`;
+                } else {
+                    return integerDisplay;
+                }
+            }
+
+            // Convert internal operator symbols to clean typographic symbols
+            getOperatorSymbol(op) {
+                const map = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+                return map[op] || op;
+            }
+
+            // Adjust font size dynamically based on character length
+            adjustFontSize() {
+                if (this.isError) return;
+                this.currentElement.classList.remove('text-rose-400', 'text-2xl', 'sm:text-3xl', 'text-3xl', 'sm:text-4xl');
+                this.currentElement.classList.add('text-white');
+
+                const len = this.currentElement.innerText.length;
+                if (len > 13) {
+                    this.currentElement.classList.add('text-2xl', 'sm:text-3xl');
+                    this.currentElement.classList.remove('text-4xl', 'sm:text-5xl');
+                } else if (len > 9) {
+                    this.currentElement.classList.add('text-3xl', 'sm:text-4xl');
+                    this.currentElement.classList.remove('text-4xl', 'sm:text-5xl');
+                } else {
+                    this.currentElement.classList.add('text-4xl', 'sm:text-5xl');
+                }
+            }
+
+            // Update only the primary result display
+            updateCurrentOnly() {
+                this.currentElement.innerText = this.formatDisplayNumber(this.currentOperand);
+                this.adjustFontSize();
+            }
+
+            // Update both history preview and primary display
+            updateDisplay() {
+                this.updateCurrentOnly();
+                if (this.operation != null) {
+                    this.historyElement.innerText = `${this.formatDisplayNumber(this.previousOperand)} ${this.getOperatorSymbol(this.operation)}`;
+                } else if (!this.shouldResetScreen) {
+                    this.historyElement.innerText = '';
+                }
+            }
+        }
+
+        // Initialize DOM references and Calculator instance on load
+        document.addEventListener('DOMContentLoaded', () => {
+            const historyDisplay = document.getElementById('history-display');
+            const currentDisplay = document.getElementById('current-display');
+            const calculator = new Calculator(historyDisplay, currentDisplay);
+
+            // Number Buttons
+            document.querySelectorAll('[data-number]').forEach(button => {
+                button.addEventListener('click', () => {
+                    calculator.appendNumber(button.dataset.number);
+                });
+            });
+
+            // Operator Buttons
+            document.querySelectorAll('[data-operator]').forEach(button => {
+                button.addEventListener('click', () => {
+                    calculator.chooseOperation(button.dataset.operator);
+                });
+            });
+
+            // Action Buttons (Clear, Equals, Backspace, Sign, Percent)
+            document.querySelectorAll('[data-action]').forEach(button => {
+                button.addEventListener('click', () => {
+                    const action = button.dataset.action;
+                    switch (action) {
+                        case 'clear':
+                            calculator.clear();
+                            break;
+                        case 'equals':
+                            calculator.compute(true);
+                            break;
+                        case 'backspace':
+                            calculator.delete();
+                            break;
+                        case 'sign':
+                            calculator.toggleSign();
+                            break;
+                        case 'percent':
+                            calculator.percentage();
+                            break;
+                    }
+                });
+            });
+
+            // Copy to Clipboard Functionality (Iframe-safe using execCommand fallback)
+            const copyBtn = document.getElementById('copy-btn');
+            const copyText = document.getElementById('copy-text');
+            copyBtn.addEventListener('click', () => {
+                const valueToCopy = calculator.currentOperand;
+                const tempInput = document.createElement('textarea');
+                tempInput.value = valueToCopy;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                try {
+                    document.execCommand('copy');
+                    copyText.innerText = 'Copied!';
+                    copyBtn.classList.add('text-emerald-400');
+                    setTimeout(() => {
+                        copyText.innerText = 'Copy';
+                        copyBtn.classList.remove('text-emerald-400');
+                    }, 1500);
+                } catch (err) {
+                    console.error('Copy failed', err);
+                }
+                document.body.removeChild(tempInput);
+            });
+
+            // Keyboard Support with Visual Button Feedback
+            document.addEventListener('keydown', (e) => {
+                let targetSelector = null;
+
+                if ((e.key >= '0' && e.key <= '9') || e.key === '.') {
+                    e.preventDefault();
+                    calculator.appendNumber(e.key);
+                    targetSelector = `[data-number="${e.key}"]`;
+                } else if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/') {
+                    e.preventDefault();
+                    calculator.chooseOperation(e.key);
+                    targetSelector = `[data-operator="${e.key}"]`;
+                } else if (e.key === 'Enter' || e.key === '=') {
+                    e.preventDefault();
+                    calculator.compute(true);
+                    targetSelector = `[data-action="equals"]`;
+                } else if (e.key === 'Backspace') {
+                    e.preventDefault();
+                    calculator.delete();
+                    targetSelector = `[data-action="backspace"]`;
+                } else if (e.key === 'Escape' || e.key.toLowerCase() === 'c') {
+                    e.preventDefault();
+                    calculator.clear();
+                    targetSelector = `[data-action="clear"]`;
+                } else if (e.key === '%') {
+                    e.preventDefault();
+                    calculator.percentage();
+                    targetSelector = `[data-action="percent"]`;
+                }
+
+                // Trigger visual press state on the corresponding UI button
+                if (targetSelector) {
+                    const btn = document.querySelector(targetSelector);
+                    if (btn) {
+                        btn.classList.add('scale-95', 'brightness-125');
+                        setTimeout(() => {
+                            btn.classList.remove('scale-95', 'brightness-125');
+                        }, 120);
+                    }
+                }
+            });
+        });
+    </script>
 </body>
 </html>
+```
